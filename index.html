@@ -1,0 +1,1015 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Pace Cost Savings Calculator</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+:root {
+  --bg: #fafafa;
+  --panel: #ffffff;
+  --fg: #0a0a0a;
+  --muted: #5b5b5b;
+  --muted2: #7a7a7a;
+  --hairline: #e7e7e7;
+  --hairline2: #f1f1f1;
+  --shadow: 0 1px 0 rgba(10, 10, 10, 0.04), 0 12px 30px rgba(10, 10, 10, 0.06);
+  --radius: 16px;
+  --sans: Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji",
+    "Segoe UI Emoji";
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--sans);
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Ensure form controls inherit Inter everywhere */
+input,
+button,
+select,
+textarea {
+  font-family: inherit;
+  font-size: inherit;
+  line-height: inherit;
+}
+
+.page {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 44px 24px 72px;
+}
+
+.header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--hairline);
+  margin-bottom: 18px;
+}
+
+/* Deprecated (kept for safety if reintroduced) */
+.eyebrow {
+  font-size: 12px;
+  letter-spacing: inherit;
+  text-transform: none;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+
+.title {
+  font-size: 36px;
+  line-height: 1.08;
+  margin: 0 0 10px;
+  font-weight: 750;
+  letter-spacing: -0.03em;
+}
+
+.subtitle {
+  margin: 0;
+  color: var(--muted);
+  max-width: 62ch;
+}
+
+.main {
+  display: grid;
+  gap: 16px;
+}
+
+.card {
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius);
+  padding: 20px;
+  background: var(--panel);
+  box-shadow: var(--shadow);
+}
+
+.sectionTitle {
+  margin: 0 0 14px;
+  font-size: 14px;
+  text-transform: none;
+  letter-spacing: -0.01em;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  gap: 16px;
+  align-items: start;
+}
+
+@media (max-width: 980px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+.inputsCard {
+  padding: 22px;
+}
+
+.resultsCard {
+  padding: 22px;
+  position: sticky;
+  top: 18px;
+}
+
+@media (max-width: 980px) {
+  .resultsCard {
+    position: static;
+  }
+}
+
+.grid2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+@media (max-width: 780px) {
+  .grid2 {
+    grid-template-columns: 1fr;
+  }
+}
+
+.field label {
+  display: block;
+  font-size: 13px;
+  color: var(--fg);
+  margin-bottom: 8px;
+  font-weight: 600;
+}
+
+.labelRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.labelRow label {
+  margin: 0;
+}
+
+.hint {
+  color: var(--muted);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+input[type="number"] {
+  width: 100%;
+  padding: 12px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--hairline);
+  font-size: 15px;
+  outline: none;
+  background: #fff;
+  transition: border-color 140ms ease, box-shadow 140ms ease, background 140ms ease;
+}
+
+input[type="number"]:focus {
+  border-color: #bdbdbd;
+  box-shadow: 0 0 0 4px rgba(10, 10, 10, 0.06);
+}
+
+.currencyWrap {
+  position: relative;
+}
+
+.currencyPrefix {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.currencyWrap input {
+  padding-left: 28px;
+}
+
+.divider {
+  height: 1px;
+  background: var(--hairline2);
+  margin: 14px 0;
+}
+
+.workflowChoices {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.checkbox {
+  display: inline-flex;
+  gap: 10px;
+  align-items: center;
+  border: 1px solid var(--hairline);
+  border-radius: 999px;
+  padding: 10px 12px;
+  user-select: none;
+  background: #fff;
+  transition: background 140ms ease, border-color 140ms ease, transform 140ms ease;
+}
+
+.checkbox:hover {
+  border-color: #d2d2d2;
+  transform: translateY(-1px);
+}
+
+.checkbox input {
+  margin: 0;
+}
+
+.allocationWrap {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--hairline2);
+}
+
+.allocationHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 12px;
+}
+
+.allocationTitle {
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  margin-bottom: 4px;
+}
+
+.allocationSubtitle {
+  font-size: 12px;
+  color: var(--muted);
+  letter-spacing: -0.01em;
+}
+
+.buttonSecondary {
+  border: 1px solid var(--hairline);
+  border-radius: 999px;
+  padding: 10px 12px;
+  background: #fff;
+  cursor: pointer;
+  font-size: 12px;
+  color: var(--fg);
+  transition: border-color 140ms ease, transform 140ms ease, background 140ms ease;
+}
+
+.buttonSecondary:hover {
+  border-color: #cfcfcf;
+  transform: translateY(-1px);
+}
+
+.table {
+  border: 1px solid var(--hairline);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.tableRow {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr 1fr 1.2fr 1fr 1fr;
+  gap: 14px;
+  padding: 12px 14px;
+  border-top: 1px solid var(--hairline2);
+  align-items: center;
+  font-size: 13px;
+  letter-spacing: -0.01em;
+  line-height: 1.35;
+}
+
+.tableRow:first-child {
+  border-top: none;
+}
+
+.tableHead {
+  background: #fcfcfc;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  font-size: 13px;
+  color: var(--muted);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  text-transform: none;
+  padding-top: 14px;
+  padding-bottom: 14px;
+}
+
+.tableRow .right {
+  text-align: right;
+}
+
+.tableRow input[type="number"] {
+  padding: 9px 10px;
+  font-size: 13px;
+  border-radius: 10px;
+}
+
+.allocPct {
+  text-align: right;
+  max-width: 92px;
+}
+
+.tiny {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.resultsGrid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+
+.resultTile {
+  border: 1px solid var(--hairline2);
+  background: #fcfcfc;
+  border-radius: 14px;
+  padding: 16px;
+}
+
+.resultLabel {
+  font-size: 12px;
+  color: var(--muted);
+  text-transform: none;
+  letter-spacing: inherit;
+  font-weight: 600;
+  margin-bottom: 10px;
+}
+
+.resultValue {
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+
+.resultsNote {
+  margin-top: 12px;
+  color: var(--muted2);
+}
+
+.inlineAlert {
+  margin-top: 12px;
+  border: 1px solid var(--hairline2);
+  background: #fcfcfc;
+  border-radius: 12px;
+  padding: 10px 12px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.callout {
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius);
+  background: #ffffff;
+  box-shadow: var(--shadow);
+  padding: 18px 20px;
+}
+
+.calloutTitle {
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  color: var(--muted);
+  font-weight: 650;
+  margin-bottom: 10px;
+}
+
+.calloutBody {
+  color: var(--fg);
+  display: grid;
+  gap: 10px;
+}
+
+.calloutStrong {
+  font-weight: 750;
+}
+
+.calloutSteps {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.step {
+  display: inline-flex;
+  gap: 10px;
+  align-items: center;
+  border: 1px solid var(--hairline2);
+  background: #fcfcfc;
+  border-radius: 999px;
+  padding: 8px 10px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.stepNum {
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  border: 1px solid var(--hairline);
+  background: #fff;
+  color: var(--fg);
+  font-size: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(10, 10, 10, 0.35);
+  backdrop-filter: blur(3px);
+  z-index: 60;
+}
+
+.sidePanel {
+  position: fixed;
+  top: 0;
+  right: 0;
+  height: 100%;
+  width: min(420px, 92vw);
+  background: #fff;
+  border-left: 1px solid var(--hairline);
+  box-shadow: 0 10px 40px rgba(10, 10, 10, 0.2);
+  z-index: 70;
+  transform: translateX(105%);
+  transition: transform 180ms ease;
+  display: grid;
+  grid-template-rows: auto 1fr;
+}
+
+.sidePanel[data-open="true"] {
+  transform: translateX(0%);
+}
+
+.sidePanelHeader {
+  padding: 18px 18px 14px;
+  border-bottom: 1px solid var(--hairline2);
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.sidePanelTitle {
+  font-size: 16px;
+  font-weight: 750;
+  letter-spacing: -0.02em;
+  margin-bottom: 4px;
+}
+
+.sidePanelSubtitle {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.sidePanelBody {
+  padding: 16px 18px 22px;
+  overflow: auto;
+  display: grid;
+  gap: 14px;
+}
+
+.assumpGroup {
+  border: 1px solid var(--hairline2);
+  border-radius: 14px;
+  padding: 14px;
+  background: #fcfcfc;
+}
+
+.assumpTitle {
+  font-size: 12px;
+  text-transform: none;
+  letter-spacing: inherit;
+  color: var(--muted);
+  font-weight: 600;
+  margin-bottom: 10px;
+}
+
+.assumpRow {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0;
+  border-top: 1px solid var(--hairline2);
+  font-size: 13px;
+  color: var(--fg);
+}
+
+.assumpRow:first-of-type {
+  border-top: none;
+}
+
+.assumpRow span:last-child {
+  color: var(--muted);
+  font-size: 12px;
+  white-space: nowrap;
+}
+    </style>
+  </head>
+  <body>
+    <div class="page">
+      <header class="header">
+        <div>
+          <h1 class="title">Cost Savings Calculator</h1>
+          <p class="subtitle">Estimate the annual cost savings by using Pace over traditional BPO.</p>
+        </div>
+
+        <button id="openAssumptions" type="button" class="buttonSecondary">Assumptions</button>
+      </header>
+
+      <main class="main">
+        <section class="layout">
+          <section class="card inputsCard" aria-label="Inputs">
+            <h2 class="sectionTitle">Inputs</h2>
+
+            <div class="grid2">
+              <div class="field">
+                <label for="monthlyVolume">Monthly task volume</label>
+                <input id="monthlyVolume" inputmode="numeric" type="number" min="0" step="1" value="50000" />
+              </div>
+
+              <div class="field">
+                <div class="labelRow">
+                  <label for="monthlySpend">Monthly BPO spend</label>
+                  <span class="hint">USD</span>
+                </div>
+                <div class="currencyWrap">
+                  <span class="currencyPrefix">$</span>
+                  <input
+                    id="monthlySpend"
+                    inputmode="decimal"
+                    type="number"
+                    min="0"
+                    step="0.01"
+                    value="800000"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div class="divider"></div>
+
+            <div class="field">
+              <div class="labelRow">
+                <label>Choose outsourced workflows</label>
+                <span class="hint">Required</span>
+              </div>
+
+              <div class="workflowChoices" role="group" aria-label="Workflows">
+                <label class="checkbox">
+                  <input type="checkbox" class="workflowCheck" value="fnol" />
+                  <span>FNOL</span>
+                </label>
+                <label class="checkbox">
+                  <input type="checkbox" class="workflowCheck" value="policyServicing" />
+                  <span>Policy Servicing</span>
+                </label>
+                <label class="checkbox">
+                  <input type="checkbox" class="workflowCheck" value="claims" />
+                  <span>Claims Handling</span>
+                </label>
+              </div>
+
+              <div id="workflowRequired" class="inlineAlert" role="status" aria-live="polite">
+                Select at least 1 workflow to see results.
+              </div>
+            </div>
+
+            <div id="allocationWrap" class="allocationWrap" hidden>
+              <div class="allocationHeader">
+                <div>
+                  <div class="allocationTitle">Allocation</div>
+                  <div class="allocationSubtitle">
+                    Volume and spend are split equally by default. Adjust allocation to match your mix.
+                  </div>
+                </div>
+                <button id="resetAllocations" type="button" class="buttonSecondary">Reset to equal split</button>
+              </div>
+
+              <div class="table">
+                <div class="tableRow tableHead">
+                  <div>Workflow</div>
+                  <div class="right">Allocation %</div>
+                  <div class="right">Monthly volume</div>
+                  <div class="right">Monthly spend</div>
+                  <div class="right">Market $/task</div>
+                  <div class="right">
+                    <span class="ahtLabel">AHT (mins)</span>
+                  </div>
+                </div>
+                <div id="allocationRows"></div>
+              </div>
+            </div>
+          </section>
+
+          <section class="card resultsCard" aria-label="Results">
+            <h2 class="sectionTitle">Results</h2>
+
+            <div class="resultsGrid">
+              <div class="resultTile">
+                <div class="resultLabel">% cost reduction</div>
+                <div id="savingsPct" class="resultValue">—</div>
+              </div>
+              <div class="resultTile">
+                <div class="resultLabel">Total annual savings</div>
+                <div id="totalAnnualSavings" class="resultValue">—</div>
+              </div>
+            </div>
+          </section>
+        </section>
+      </main>
+    </div>
+
+    <div id="overlay" class="overlay" hidden></div>
+    <aside id="assumptionsPanel" class="sidePanel" aria-label="Assumptions" aria-hidden="true">
+      <div class="sidePanelHeader">
+        <div>
+          <div class="sidePanelTitle">Assumptions</div>
+          <div class="sidePanelSubtitle">Benchmarks used for this estimate.</div>
+        </div>
+        <button id="closeAssumptions" type="button" class="buttonSecondary">Close</button>
+      </div>
+
+      <div class="sidePanelBody">
+        <div class="assumpGroup">
+          <div class="assumpTitle">Quality & rework</div>
+          <div class="assumpRow"><span>BPO error rate</span><span id="benchBpoError">—</span></div>
+          <div class="assumpRow"><span>Pace error rate (accuracy)</span><span id="benchPaceError">—</span></div>
+          <div class="assumpRow"><span>Rework cost per error task</span><span id="benchReworkCost">—</span></div>
+        </div>
+
+        <div class="assumpGroup">
+          <div class="assumpTitle">Labor</div>
+          <div class="assumpRow"><span>Labor savings rate</span><span id="benchLaborSavings">—</span></div>
+        </div>
+
+        <div class="assumpGroup">
+          <div class="assumpTitle">Workflow benchmarks</div>
+          <div id="workflowBenchList" class="assumpList"></div>
+          <div class="tiny">AHT = Average Handle Time (minutes).</div>
+        </div>
+      </div>
+    </aside>
+
+    <script>
+const WORKFLOWS = {
+  fnol: {
+    label: "FNOL",
+    marketRatePerTask: 10,
+    ahtMins: 25,
+  },
+  policyServicing: {
+    label: "Policy Servicing",
+    marketRatePerTask: 16,
+    ahtMins: 15,
+  },
+  claims: {
+    label: "Claims Handling",
+    marketRatePerTask: 20, // provided as "Claims Processing"
+    ahtMins: 45,
+  },
+};
+
+const BENCH = {
+  laborSavingsRate: 0.3,
+  bpoErrorRate: 0.15,
+  paceErrorRate: 0.03, // 97% accuracy
+  reworkCostPerErrorTask: 25,
+};
+
+function clamp(n, min, max) {
+  return Math.max(min, Math.min(max, n));
+}
+
+function round2(n) {
+  return Math.round((n + Number.EPSILON) * 100) / 100;
+}
+
+function parseNumber(value) {
+  const n = Number(value);
+  return Number.isFinite(n) ? n : 0;
+}
+
+function formatMoney(n) {
+  const v = Number.isFinite(n) ? n : 0;
+  return v.toLocaleString(undefined, { style: "currency", currency: "USD", maximumFractionDigits: 0 });
+}
+
+function formatMoneyPrecise(n) {
+  const v = Number.isFinite(n) ? n : 0;
+  return v.toLocaleString(undefined, { style: "currency", currency: "USD", minimumFractionDigits: 0 });
+}
+
+function formatNumber(n) {
+  const v = Number.isFinite(n) ? n : 0;
+  return v.toLocaleString(undefined, { maximumFractionDigits: 0 });
+}
+
+function formatPct(n) {
+  const v = Number.isFinite(n) ? n : 0;
+  return `${round2(v * 100).toLocaleString(undefined, { maximumFractionDigits: 2 })}%`;
+}
+
+function getSelectedWorkflowKeys() {
+  return Array.from(document.querySelectorAll(".workflowCheck"))
+    .filter((el) => el.checked)
+    .map((el) => el.value);
+}
+
+function buildDefaultAllocations(keys) {
+  const count = keys.length;
+  if (count === 0) return {};
+  const even = 1 / count;
+  const alloc = {};
+  for (const k of keys) alloc[k] = even;
+  return alloc;
+}
+
+function normalizeAllocations(alloc, keys) {
+  let sum = 0;
+  for (const k of keys) sum += parseNumber(alloc[k]);
+  if (sum <= 0) return buildDefaultAllocations(keys);
+  const next = {};
+  for (const k of keys) next[k] = parseNumber(alloc[k]) / sum;
+  return next;
+}
+
+function redistributeAfterEdit(alloc, keys, editedKey, newValue) {
+  const next = { ...alloc };
+  const v = clamp(parseNumber(newValue), 0, 1);
+  next[editedKey] = v;
+
+  const others = keys.filter((k) => k !== editedKey);
+  const remaining = 1 - v;
+
+  if (others.length === 0) return { [editedKey]: 1 };
+
+  // If all others are zero, split remaining evenly; otherwise scale proportionally.
+  const otherSum = others.reduce((s, k) => s + parseNumber(next[k]), 0);
+  if (otherSum <= 0) {
+    const even = remaining / others.length;
+    for (const k of others) next[k] = even;
+    return normalizeAllocations(next, keys);
+  }
+
+  const scale = remaining / otherSum;
+  for (const k of others) next[k] = parseNumber(next[k]) * scale;
+  return normalizeAllocations(next, keys);
+}
+
+function compute({
+  monthlyVolume,
+  monthlySpend,
+  selectedKeys,
+}) {
+  if (!selectedKeys || selectedKeys.length === 0) {
+    return {
+      annualBpoSpend: 0,
+      annualTaskVolume: 0,
+      laborSavings: 0,
+      errorSavings: 0,
+      totalAnnualSavings: 0,
+      currentAnnualReworkCost: 0,
+      totalCurrentCost: 0,
+      estimatedAnnualCostWithPace: 0,
+      savingsPctOfCurrentTotal: 0,
+      selectedKeys: [],
+    };
+  }
+
+  const annualBpoSpend = monthlySpend * 12;
+  const annualTaskVolume = monthlyVolume * 12;
+
+  const laborSavings = annualBpoSpend * BENCH.laborSavingsRate;
+
+  const errorRateDelta = BENCH.bpoErrorRate - BENCH.paceErrorRate; // 0.12
+  const errorSavings = annualTaskVolume * errorRateDelta * BENCH.reworkCostPerErrorTask;
+
+  const totalAnnualSavings = laborSavings + errorSavings;
+
+  const currentAnnualReworkCost = annualTaskVolume * BENCH.bpoErrorRate * BENCH.reworkCostPerErrorTask;
+  const totalCurrentCost = annualBpoSpend + currentAnnualReworkCost;
+
+  const estimatedAnnualCostWithPace = Math.max(0, totalCurrentCost - totalAnnualSavings);
+  const rawReduction = totalCurrentCost > 0 ? (totalCurrentCost - estimatedAnnualCostWithPace) / totalCurrentCost : 0;
+  const savingsPctOfCurrentTotal = clamp(rawReduction, 0, 1);
+
+  return {
+    annualBpoSpend,
+    annualTaskVolume,
+    laborSavings,
+    errorSavings,
+    totalAnnualSavings,
+    currentAnnualReworkCost,
+    totalCurrentCost,
+    estimatedAnnualCostWithPace,
+    savingsPctOfCurrentTotal,
+    selectedKeys,
+  };
+}
+
+function ensureState() {
+  if (!window.__paceRoiState) {
+    window.__paceRoiState = {
+      allocations: {},
+    };
+  }
+  return window.__paceRoiState;
+}
+
+function renderAllocationTable(keys, allocations) {
+  const wrap = document.getElementById("allocationWrap");
+  const rowsEl = document.getElementById("allocationRows");
+  const resetBtn = document.getElementById("resetAllocations");
+
+  if (keys.length === 0) {
+    wrap.hidden = true;
+    rowsEl.innerHTML = "";
+    return;
+  }
+
+  wrap.hidden = false;
+
+  const monthlyVolume = parseNumber(document.getElementById("monthlyVolume").value);
+  const monthlySpend = parseNumber(document.getElementById("monthlySpend").value);
+
+  rowsEl.innerHTML = keys
+    .map((k) => {
+      const wf = WORKFLOWS[k];
+      const pct = allocations[k] ?? 0;
+      const vol = monthlyVolume * pct;
+      const spend = monthlySpend * pct;
+
+      return `
+        <div class="tableRow" data-key="${k}">
+          <div>${wf.label}</div>
+          <div class="right">
+            <input class="allocPct" type="number" min="0" max="100" step="0.1" value="${round2(pct * 100)}" aria-label="${wf.label} allocation percent" />
+          </div>
+          <div class="right">${formatNumber(vol)}</div>
+          <div class="right">${formatMoneyPrecise(spend)}</div>
+          <div class="right">${formatMoneyPrecise(wf.marketRatePerTask)}</div>
+          <div class="right">${formatNumber(wf.ahtMins)}</div>
+        </div>
+      `;
+    })
+    .join("");
+
+  rowsEl.querySelectorAll(".allocPct").forEach((input) => {
+    input.addEventListener("input", () => {
+      const row = input.closest(".tableRow");
+      const key = row?.getAttribute("data-key");
+      if (!key) return;
+
+      const state = ensureState();
+      const keysNow = getSelectedWorkflowKeys();
+      const current = normalizeAllocations(state.allocations, keysNow);
+      const updated = redistributeAfterEdit(current, keysNow, key, parseNumber(input.value) / 100);
+      state.allocations = updated;
+      render();
+    });
+  });
+
+  resetBtn.onclick = () => {
+    const state = ensureState();
+    state.allocations = buildDefaultAllocations(getSelectedWorkflowKeys());
+    render();
+  };
+}
+
+function renderOutputs(result) {
+  const hasWorkflow = (result.selectedKeys?.length ?? 0) > 0;
+
+  document.getElementById("savingsPct").textContent = hasWorkflow ? formatPct(result.savingsPctOfCurrentTotal) : "—";
+  document.getElementById("totalAnnualSavings").textContent = hasWorkflow ? formatMoney(result.totalAnnualSavings) : "—";
+}
+
+function render() {
+  const monthlyVolume = parseNumber(document.getElementById("monthlyVolume").value);
+  const monthlySpend = parseNumber(document.getElementById("monthlySpend").value);
+  const selectedKeys = getSelectedWorkflowKeys();
+
+  const requiredEl = document.getElementById("workflowRequired");
+  if (requiredEl) requiredEl.hidden = selectedKeys.length > 0;
+
+  const state = ensureState();
+  const base = normalizeAllocations(
+    { ...buildDefaultAllocations(selectedKeys), ...state.allocations },
+    selectedKeys
+  );
+  state.allocations = base;
+
+  const result = compute({ monthlyVolume, monthlySpend, selectedKeys });
+  renderOutputs(result);
+  renderAllocationTable(selectedKeys, base);
+}
+
+function setupAssumptionsPanel() {
+  const openBtn = document.getElementById("openAssumptions");
+  const closeBtn = document.getElementById("closeAssumptions");
+  const overlay = document.getElementById("overlay");
+  const panel = document.getElementById("assumptionsPanel");
+
+  function open() {
+    overlay.hidden = false;
+    panel.setAttribute("data-open", "true");
+    panel.setAttribute("aria-hidden", "false");
+  }
+
+  function close() {
+    overlay.hidden = true;
+    panel.removeAttribute("data-open");
+    panel.setAttribute("aria-hidden", "true");
+  }
+
+  openBtn?.addEventListener("click", open);
+  closeBtn?.addEventListener("click", close);
+  overlay?.addEventListener("click", close);
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") close();
+  });
+
+  const bpoErrorEl = document.getElementById("benchBpoError");
+  const paceErrorEl = document.getElementById("benchPaceError");
+  const reworkEl = document.getElementById("benchReworkCost");
+  const laborEl = document.getElementById("benchLaborSavings");
+  const wfListEl = document.getElementById("workflowBenchList");
+
+  if (bpoErrorEl) bpoErrorEl.textContent = formatPct(BENCH.bpoErrorRate);
+  if (paceErrorEl) paceErrorEl.textContent = `${formatPct(BENCH.paceErrorRate)} (97% accuracy)`;
+  if (reworkEl) reworkEl.textContent = formatMoneyPrecise(BENCH.reworkCostPerErrorTask);
+  if (laborEl) laborEl.textContent = formatPct(BENCH.laborSavingsRate);
+
+  if (wfListEl) {
+    wfListEl.innerHTML = Object.keys(WORKFLOWS)
+      .map((k) => {
+        const wf = WORKFLOWS[k];
+        return `
+          <div class="assumpRow">
+            <span>${wf.label}</span>
+            <span>${formatMoneyPrecise(wf.marketRatePerTask)}/task · AHT ${formatNumber(wf.ahtMins)}m</span>
+          </div>
+        `;
+      })
+      .join("");
+  }
+}
+
+function main() {
+  setupAssumptionsPanel();
+
+  document.getElementById("monthlyVolume").addEventListener("input", render);
+  document.getElementById("monthlySpend").addEventListener("input", render);
+  document.querySelectorAll(".workflowCheck").forEach((el) => {
+    el.addEventListener("change", () => {
+      const state = ensureState();
+      const keys = getSelectedWorkflowKeys();
+      state.allocations = buildDefaultAllocations(keys);
+      render();
+    });
+  });
+
+  render();
+}
+
+main();
+    </script>
+  </body>
+</html>
+
